@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>きょうの きもち・がんばり カード</title>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --card-bg: #ffffff;
+      --text: #333333;
+      --sub-text: #666666;
+      --primary: #ff8c42;
+      --primary-dark: #e67329;
+      --border: #e6e0d6;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "UD Digi Kyokasho N-R", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .date-badge {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #555;
+      background: #f3efe6;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .sound-btn {
+      font-size: 1rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .sound-btn.off {
+      background: #eeeeee;
+      color: #888888;
+    }
+
+    .section {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .optional-badge {
+      font-size: 0.9rem;
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    /* 気持ちボタン */
+    .feeling-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      user-select: none;
+    }
+
+    @media (max-width: 520px) {
+      .feeling-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .feeling-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 8px;
+      border-radius: 18px;
+      border: 3px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .feeling-btn:active {
+      transform: scale(0.96);
+    }
+
+    .feeling-btn.selected {
+      border-color: var(--primary);
+      background: #fff4eb;
+      box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.25);
+    }
+
+    .feeling-emoji {
+      font-size: 3rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .feeling-label {
+      font-size: 1.15rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* がんばりスタンプボタン */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      user-select: none;
+    }
+
+    @media (max-width: 520px) {
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .action-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 3px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn.selected {
+      border-color: #ff5252;
+      background: #fff5f5;
+    }
+
+    .action-emoji {
+      font-size: 2.2rem;
+      flex-shrink: 0;
+    }
+
+    .action-label {
+      font-size: 1.15rem;
+      font-weight: bold;
+      flex-grow: 1;
+    }
+
+    .hanamaru-badge {
+      display: none;
+      font-size: 1.8rem;
+      animation: pop 0.25s ease-out;
+    }
+
+    .action-btn.selected .hanamaru-badge {
+      display: inline-block;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.3) rotate(-20deg); }
+      70% { transform: scale(1.2) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* 先生に伝えたいこと（タイピング・定型文） */
+    .quick-phrases {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+
+    .phrase-chip {
+      padding: 8px 14px;
+      font-size: 1rem;
+      font-weight: bold;
+      background: #f0f7ff;
+      color: #1565c0;
+      border: 2px solid #bbdefb;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .phrase-chip:active {
+      transform: scale(0.95);
+      background: #e3f2fd;
+    }
+
+    .message-box-wrap {
+      position: relative;
+    }
+
+    .message-input {
+      width: 100%;
+      min-height: 92px;
+      padding: 14px 16px;
+      font-size: 1.25rem;
+      font-family: inherit;
+      line-height: 1.6;
+      color: var(--text);
+      background: #fcfcfc;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .message-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .message-input::placeholder {
+      color: #aaaaaa;
+      font-size: 1.1rem;
+    }
+
+    .clear-text-btn {
+      margin-top: 8px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      color: #666;
+      background: #f3f3f3;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* 決定ボタン */
+    .submit-area {
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 30px;
+      user-select: none;
+    }
+
+    .make-card-btn {
+      width: 100%;
+      max-width: 420px;
+      padding: 18px 24px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 999px;
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .make-card-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .make-card-btn:disabled {
+      background: #cccccc;
+      box-shadow: 0 6px 0 #aaaaaa;
+      cursor: not-allowed;
+    }
+
+    .hint-text {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: var(--sub-text);
+    }
+
+    /* 完成カード画面（スクショ提出用） */
+    #result-view {
+      display: none;
+    }
+
+    .report-card {
+      background: #ffffff;
+      border: 6px solid #ffb74d;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px dashed #ffe0b2;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .report-title {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #e65100;
+    }
+
+    .report-date {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .report-feeling-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #fff8e1;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .report-feeling-emoji {
+      font-size: 4rem;
+    }
+
+    .report-feeling-text {
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+
+    .report-actions-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .report-stamps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stamp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff5f5;
+      border: 2px solid #ff8a80;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    /* 子どもからのメッセージ表示枠（入力があるときのみ表示） */
+    .report-child-message-box {
+      display: none;
+      background: #f0f7ff;
+      border: 2px solid #90caf9;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .report-child-message-label {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #1565c0;
+      margin-bottom: 6px;
+    }
+
+    .report-child-message-text {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #222;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .teacher-space {
+      margin-top: 14px;
+      border: 2px dashed #bdbdbd;
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 84px;
+      background: #fafafa;
+      color: #888;
+      font-size: 0.95rem;
+    }
+
+    .result-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .back-btn {
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .screenshot-guide {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #d84315;
+      background: #fbe9e7;
+      padding: 10px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="date-badge" id="today-date">きょう</div>
+      <button type="button" class="sound-btn" id="sound-toggle">🔊 こえ：オン</button>
+    </header>
+
+    <!-- 入力画面 -->
+    <div id="input-view">
+      <!-- ステップ1：きもち -->
+      <div class="section">
+        <h2 class="section-title">
+          <span class="step-num">1</span>
+          <span>いまの きもちを タッチしよう</span>
+        </h2>
+        <div class="feeling-grid" id="feeling-grid"></div>
+      </div>
+
+      <!-- ステップ2：がんばり -->
+      <div class="section" id="action-section">
+        <h2 class="section-title">
+          <span class="step-num">2</span>
+          <span>きょう できたことを タッチしよう</span>
+          <span class="optional-badge">いくつでもOK</span>
+        </h2>
+        <div class="action-grid" id="action-grid"></div>
+      </div>
+
+      <!-- ステップ3：先生に伝えたいこと（任意タイピング） -->
+      <div class="section" id="message-section">
+        <h2 class="section-title">
+          <span class="step-num" id="msg-step-num">3</span>
+          <span>せんせいに つたえたいこと</span>
+          <span class="optional-badge">かかなくてもOK</span>
+        </h2>
+
+        <div class="quick-phrases" id="quick-phrases"></div>
+
+        <div class="message-box-wrap">
+          <textarea
+            id="message-input"
+            class="message-input"
+            placeholder="お話ししたいことが あれば ここに うってね（1もじでも、からっぽでも だいじょうぶ！）"
+          ></textarea>
+        </div>
+        <div style="text-align: right;">
+          <button type="button" class="clear-text-btn" id="clear-text-btn">けす</button>
+        </div>
+      </div>
+
+      <div class="submit-area">
+        <button type="button" class="make-card-btn" id="make-card-btn" disabled>
+          カードを つくる ✨
+        </button>
+        <div class="hint-text" id="hint-text">まずは「いまの きもち」を 1つ タッチしてね</div>
+      </div>
+    </div>
+
+    <!-- 完成カード画面（スクリーンショット用） -->
+    <div id="result-view">
+      <div class="report-card">
+        <div class="report-header">
+          <div class="report-title">🌈 きょうの カード</div>
+          <div class="report-date" id="report-date"></div>
+        </div>
+
+        <div class="report-feeling-box">
+          <div class="report-feeling-emoji" id="report-feeling-emoji"></div>
+          <div>
+            <div style="font-size: 0.95rem; color: #666;">いまの きもち</div>
+            <div class="report-feeling-text" id="report-feeling-text"></div>
+          </div>
+        </div>
+
+        <div id="report-action-wrapper">
+          <div class="report-actions-title">💮 きょうの はなまる</div>
+          <div class="report-stamps" id="report-stamps"></div>
+        </div>
+
+        <!-- 入力があった場合のみ表示されるメッセージ枠 -->
+        <div class="report-child-message-box" id="report-child-message-box">
+          <div class="report-child-message-label">💌 せんせいへ</div>
+          <div class="report-child-message-text" id="report-child-message-text"></div>
+        </div>
+
+        <div class="teacher-space">
+          ✏️ せんせいからの メッセージ欄（ロイロノートで かきこめます）
+        </div>
+      </div>
+
+      <div class="screenshot-guide">
+        📸 この がめんの スクリーンショットを とって ロイロノートで おくろう！
+      </div>
+
+      <div class="result-controls">
+        <button type="button" class="back-btn" id="back-btn">↩️ えらびなおす</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 気持ちの選択肢
+    const FEELINGS = [
+      { id: "genki",   emoji: "😊", label: "げんき！",         speak: "げんき" },
+      { id: "maamaa",  emoji: "🙂", label: "まあまあ",         speak: "まあまあ" },
+      { id: "nemui",   emoji: "😴", label: "ねむい・つかれた", speak: "ねむい、つかれた" },
+      { id: "shindoi", emoji: "💧", label: "しんどい",         speak: "しんどい" },
+      { id: "moya",    emoji: "☁️", label: "もやもや",         speak: "もやもや" },
+      { id: "ureshii", emoji: "✨", label: "うれしい",         speak: "うれしい" }
+    ];
+
+    // ▼ がんばり・できたことスタンプの選択肢
+    const ACTIONS = [
+      { id: "school",  emoji: "🏫", label: "がっこうに きた",     speak: "がっこうに きた" },
+      { id: "talk",    emoji: "💬", label: "せんせいと おはなし", speak: "せんせいと おはなし" },
+      { id: "look",    emoji: "📖", label: "プリントを みた",     speak: "プリントを みた" },
+      { id: "study",   emoji: "✏️", label: "すこし べんきょう",   speak: "すこし べんきょう" },
+      { id: "eat",     emoji: "🍱", label: "ごはん・すいぶん",   speak: "ごはん、すいぶん" },
+      { id: "rest",    emoji: "🛋️", label: "ゆっくり やすんだ",   speak: "ゆっくり やすんだ" },
+      { id: "like",    emoji: "🎨", label: "すきなことを した",   speak: "すきなことを した" },
+      { id: "finish",  emoji: "🌟", label: "きょうは ここまで！", speak: "きょうは ここまで" }
+    ];
+
+    // ▼ ワンタップで入力欄に入るお助けフレーズ（お子さんに合わせて調整可能）
+    const QUICK_PHRASES = [
+      "ありがとう！",
+      "たのしかった",
+      "ちょっと つかれた",
+      "あとで おはなししたい",
+      "また あした！"
+    ];
+
+    let selectedFeeling = null;
+    const selectedActions = new Set();
+    let soundOn = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const isMorningMode = params.get("mode") === "asa";
+
+    function formatJapaneseDate() {
+      const now = new Date();
+      const days = ["にち", "げつ", "か", "すい", "もく", "きん", "ど"];
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const w = days[now.getDay()];
+      return `${m}がつ ${d}にち（${w}）`;
+    }
+
+    const dateStr = formatJapaneseDate();
+    document.getElementById("today-date").textContent = dateStr;
+    document.getElementById("report-date").textContent = dateStr;
+
+    function speakText(text) {
+      if (!soundOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const uttr = new SpeechSynthesisUtterance(text);
+      uttr.lang = "ja-JP";
+      uttr.rate = 0.9;
+      uttr.pitch = 1.1;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    const soundToggleBtn = document.getElementById("sound-toggle");
+    soundToggleBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundToggleBtn.textContent = soundOn ? "🔊 こえ：オン" : "🔇 こえ：オフ";
+      soundToggleBtn.classList.toggle("off", !soundOn);
+      if (soundOn) speakText("こえを オンに しました");
+    });
+
+    // 朝モードならステップ2を隠し、メッセージ欄の番号を「2」にする
+    if (isMorningMode) {
+      document.getElementById("action-section").style.display = "none";
+      document.getElementById("msg-step-num").textContent = "2";
+    }
+
+    // 気持ちボタン生成
+    const feelingGrid = document.getElementById("feeling-grid");
+    FEELINGS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "feeling-btn";
+      btn.innerHTML = `
+        <span class="feeling-emoji">${item.emoji}</span>
+        <span class="feeling-label">${item.label}</span>
+      `;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".feeling-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedFeeling = item;
+        speakText(item.speak);
+        updateSubmitState();
+      });
+      feelingGrid.appendChild(btn);
+    });
+
+    // がんばりボタン生成
+    const actionGrid = document.getElementById("action-grid");
+    ACTIONS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "action-btn";
+      btn.innerHTML = `
+        <span class="action-emoji">${item.emoji}</span>
+        <span class="action-label">${item.label}</span>
+        <span class="hanamaru-badge">💮</span>
+      `;
+      btn.addEventListener("click", () => {
+        if (selectedActions.has(item.id)) {
+          selectedActions.delete(item.id);
+          btn.classList.remove("selected");
+        } else {
+          selectedActions.add(item.id);
+          btn.classList.add("selected");
+          speakText(item.speak);
+        }
+      });
+      actionGrid.appendChild(btn);
+    });
+
+    // お助け定型文チップ生成
+    const quickPhrasesDiv = document.getElementById("quick-phrases");
+    const messageInput = document.getElementById("message-input");
+
+    QUICK_PHRASES.forEach(phrase => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "phrase-chip";
+      chip.textContent = `+ ${phrase}`;
+      chip.addEventListener("click", () => {
+        const current = messageInput.value;
+        if (current.length > 0 && !current.endsWith(" ") && !current.endsWith("\n")) {
+          messageInput.value = current + " " + phrase;
+        } else {
+          messageInput.value = current + phrase;
+        }
+        speakText(phrase);
+        messageInput.focus();
+      });
+      quickPhrasesDiv.appendChild(chip);
+    });
+
+    // テキスト消去ボタン
+    document.getElementById("clear-text-btn").addEventListener("click", () => {
+      messageInput.value = "";
+      messageInput.focus();
+    });
+
+    const makeCardBtn = document.getElementById("make-card-btn");
+    const hintText = document.getElementById("hint-text");
+
+    function updateSubmitState() {
+      if (selectedFeeling) {
+        makeCardBtn.disabled = false;
+        hintText.textContent = "えらべたら「カードを つくる」を おしてね！";
+      } else {
+        makeCardBtn.disabled = true;
+        hintText.textContent = "まずは「いまの きもち」を 1つ タッチしてね";
+      }
+    }
+
+    // カード作成画面へ切り替え
+    makeCardBtn.addEventListener("click", () => {
+      if (!selectedFeeling) return;
+
+      document.getElementById("report-feeling-emoji").textContent = selectedFeeling.emoji;
+      document.getElementById("report-feeling-text").textContent = selectedFeeling.label;
+
+      // スタンプ反映
+      const stampsContainer = document.getElementById("report-stamps");
+      stampsContainer.innerHTML = "";
+
+      const chosenActions = ACTIONS.filter(a => selectedActions.has(a.id));
+      const reportActionWrapper = document.getElementById("report-action-wrapper");
+
+      if (isMorningMode) {
+        reportActionWrapper.style.display = "none";
+      } else {
+        reportActionWrapper.style.display = "block";
+        if (chosenActions.length === 0) {
+          const chip = document.createElement("div");
+          chip.className = "stamp-chip";
+          chip.innerHTML = `<span>🌷</span><span>きょうも よく がんばったね！</span>`;
+          stampsContainer.appendChild(chip);
+        } else {
+          chosenActions.forEach(act => {
+            const chip = document.createElement("div");
+            chip.className = "stamp-chip";
+            chip.innerHTML = `<span>💮</span><span>${act.emoji} ${act.label}</span>`;
+            stampsContainer.appendChild(chip);
+          });
+        }
+      }
+
+      // 先生に伝えたいこと（入力がある場合のみ表示）
+      const rawMsg = messageInput.value.trim();
+      const msgBox = document.getElementById("report-child-message-box");
+      const msgText = document.getElementById("report-child-message-text");
+
+      if (rawMsg.length > 0) {
+        msgText.textContent = rawMsg;
+        msgBox.style.display = "block";
+      } else {
+        msgBox.style.display = "none";
+      }
+
+      document.getElementById("input-view").style.display = "none";
+      document.getElementById("result-view").style.display = "block";
+      window.scrollTo(0, 0);
+      speakText("カードが できました。スクリーンショットを とって おくろう");
+    });
+
+    // 選び直すボタン
+    document.getElementById("back-btn").addEventListener("click", () => {
+      document.getElementById("result-view").style.display = "none";
+      document.getElementById("input-view").style.display = "block";
+      window.scrollTo(0, 0);
+    });
+  </script>
+</body>
+</html>
