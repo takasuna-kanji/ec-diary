@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>きょうの きもち・がんばり カード</title>
+  <!-- カードを1枚の画像として保存するためのライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #fdfbf7;
@@ -12,6 +14,8 @@
       --sub-text: #666666;
       --primary: #ff8c42;
       --primary-dark: #e67329;
+      --save-btn: #2e7d32;
+      --save-btn-dark: #1b5e20;
       --border: #e6e0d6;
       --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
@@ -23,7 +27,7 @@
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       font-family: "UD Digi Kyokasho N-R", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
       background-color: var(--bg);
       color: var(--text);
@@ -39,7 +43,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding: 8px 12px;
       background: var(--card-bg);
       border-radius: 16px;
@@ -75,15 +79,15 @@
     .section {
       background: var(--card-bg);
       border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow);
     }
 
     .section-title {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: bold;
-      margin: 0 0 14px 0;
+      margin: 0 0 12px 0;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -95,17 +99,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: var(--primary);
       color: #fff;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       flex-shrink: 0;
     }
 
     .optional-badge {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       background: #e8f5e9;
       color: #2e7d32;
       padding: 3px 10px;
@@ -117,7 +121,7 @@
     .feeling-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      gap: 10px;
       user-select: none;
     }
 
@@ -132,7 +136,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px 8px;
+      padding: 14px 8px;
       border-radius: 18px;
       border: 3px solid var(--border);
       background: #fff;
@@ -151,13 +155,13 @@
     }
 
     .feeling-emoji {
-      font-size: 3rem;
+      font-size: 2.8rem;
       line-height: 1.1;
       margin-bottom: 6px;
     }
 
     .feeling-label {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: bold;
       text-align: center;
     }
@@ -166,7 +170,7 @@
     .action-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
       user-select: none;
     }
 
@@ -180,8 +184,8 @@
       position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
+      gap: 10px;
+      padding: 12px 14px;
       border-radius: 16px;
       border: 3px solid var(--border);
       background: #fff;
@@ -200,19 +204,19 @@
     }
 
     .action-emoji {
-      font-size: 2.2rem;
+      font-size: 2rem;
       flex-shrink: 0;
     }
 
     .action-label {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: bold;
       flex-grow: 1;
     }
 
     .hanamaru-badge {
       display: none;
-      font-size: 1.8rem;
+      font-size: 1.6rem;
       animation: pop 0.25s ease-out;
     }
 
@@ -226,25 +230,24 @@
       100% { transform: scale(1) rotate(0deg); }
     }
 
-    /* 先生に伝えたいこと（タイピング・定型文） */
+    /* 先生に伝えたいこと */
     .quick-phrases {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       user-select: none;
     }
 
     .phrase-chip {
-      padding: 8px 14px;
-      font-size: 1rem;
+      padding: 7px 13px;
+      font-size: 0.95rem;
       font-weight: bold;
       background: #f0f7ff;
       color: #1565c0;
       border: 2px solid #bbdefb;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
     }
 
     .phrase-chip:active {
@@ -252,24 +255,19 @@
       background: #e3f2fd;
     }
 
-    .message-box-wrap {
-      position: relative;
-    }
-
     .message-input {
       width: 100%;
-      min-height: 92px;
-      padding: 14px 16px;
-      font-size: 1.25rem;
+      min-height: 84px;
+      padding: 12px 14px;
+      font-size: 1.2rem;
       font-family: inherit;
-      line-height: 1.6;
+      line-height: 1.5;
       color: var(--text);
       background: #fcfcfc;
       border: 3px solid var(--border);
       border-radius: 16px;
       resize: vertical;
       outline: none;
-      transition: border-color 0.15s, background-color 0.15s;
     }
 
     .message-input:focus {
@@ -279,12 +277,12 @@
 
     .message-input::placeholder {
       color: #aaaaaa;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     .clear-text-btn {
-      margin-top: 8px;
-      padding: 6px 12px;
+      margin-top: 6px;
+      padding: 5px 12px;
       font-size: 0.9rem;
       color: #666;
       background: #f3f3f3;
@@ -296,16 +294,16 @@
     /* 決定ボタン */
     .submit-area {
       text-align: center;
-      margin-top: 10px;
-      margin-bottom: 30px;
+      margin-top: 8px;
+      margin-bottom: 24px;
       user-select: none;
     }
 
     .make-card-btn {
       width: 100%;
       max-width: 420px;
-      padding: 18px 24px;
-      font-size: 1.4rem;
+      padding: 16px 24px;
+      font-size: 1.35rem;
       font-weight: bold;
       color: #fff;
       background: var(--primary);
@@ -313,7 +311,6 @@
       border-radius: 999px;
       box-shadow: 0 6px 0 var(--primary-dark);
       cursor: pointer;
-      transition: transform 0.1s;
     }
 
     .make-card-btn:active {
@@ -328,23 +325,57 @@
     }
 
     .hint-text {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 1rem;
       color: var(--sub-text);
     }
 
-    /* 完成カード画面（スクショ提出用） */
+    /* 完成カード画面 */
     #result-view {
       display: none;
+    }
+
+    .save-action-box {
+      text-align: center;
+      margin-bottom: 16px;
+      background: #e8f5e9;
+      border: 3px solid #81c784;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .save-image-btn {
+      width: 100%;
+      max-width: 440px;
+      padding: 16px 20px;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #fff;
+      background: var(--save-btn);
+      border: none;
+      border-radius: 999px;
+      box-shadow: 0 6px 0 var(--save-btn-dark);
+      cursor: pointer;
+    }
+
+    .save-image-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--save-btn-dark);
+    }
+
+    .save-status {
+      margin-top: 10px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #1b5e20;
     }
 
     .report-card {
       background: #ffffff;
       border: 6px solid #ffb74d;
-      border-radius: 28px;
-      padding: 24px;
+      border-radius: 24px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      position: relative;
     }
 
     .report-header {
@@ -352,18 +383,18 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 3px dashed #ffe0b2;
-      padding-bottom: 12px;
-      margin-bottom: 18px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     .report-title {
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       font-weight: bold;
       color: #e65100;
     }
 
     .report-date {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: bold;
       color: #555;
     }
@@ -372,67 +403,66 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       background: #fff8e1;
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 18px;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
     }
 
     .report-feeling-emoji {
-      font-size: 4rem;
+      font-size: 3.4rem;
     }
 
     .report-feeling-text {
-      font-size: 1.6rem;
+      font-size: 1.45rem;
       font-weight: bold;
     }
 
     .report-actions-title {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: bold;
       color: #666;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .report-stamps {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .stamp-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: #fff5f5;
       border: 2px solid #ff8a80;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 1.15rem;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 1.05rem;
       font-weight: bold;
     }
 
-    /* 子どもからのメッセージ表示枠（入力があるときのみ表示） */
     .report-child-message-box {
       display: none;
       background: #f0f7ff;
       border: 2px solid #90caf9;
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
 
     .report-child-message-label {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: bold;
       color: #1565c0;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .report-child-message-text {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: bold;
       color: #222;
       white-space: pre-wrap;
@@ -440,21 +470,22 @@
     }
 
     .teacher-space {
-      margin-top: 14px;
+      margin-top: 12px;
       border: 2px dashed #bdbdbd;
-      border-radius: 16px;
-      padding: 14px;
-      min-height: 84px;
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 76px;
       background: #fafafa;
       color: #888;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .result-controls {
       display: flex;
       justify-content: center;
       gap: 16px;
-      margin-top: 20px;
+      margin-top: 16px;
+      margin-bottom: 24px;
     }
 
     .back-btn {
@@ -465,17 +496,6 @@
       border: 2px solid var(--border);
       background: #fff;
       cursor: pointer;
-    }
-
-    .screenshot-guide {
-      text-align: center;
-      margin-top: 14px;
-      font-size: 1.1rem;
-      font-weight: bold;
-      color: #d84315;
-      background: #fbe9e7;
-      padding: 10px;
-      border-radius: 12px;
     }
   </style>
 </head>
@@ -488,7 +508,6 @@
 
     <!-- 入力画面 -->
     <div id="input-view">
-      <!-- ステップ1：きもち -->
       <div class="section">
         <h2 class="section-title">
           <span class="step-num">1</span>
@@ -497,7 +516,6 @@
         <div class="feeling-grid" id="feeling-grid"></div>
       </div>
 
-      <!-- ステップ2：がんばり -->
       <div class="section" id="action-section">
         <h2 class="section-title">
           <span class="step-num">2</span>
@@ -507,7 +525,6 @@
         <div class="action-grid" id="action-grid"></div>
       </div>
 
-      <!-- ステップ3：先生に伝えたいこと（任意タイピング） -->
       <div class="section" id="message-section">
         <h2 class="section-title">
           <span class="step-num" id="msg-step-num">3</span>
@@ -517,13 +534,11 @@
 
         <div class="quick-phrases" id="quick-phrases"></div>
 
-        <div class="message-box-wrap">
-          <textarea
-            id="message-input"
-            class="message-input"
-            placeholder="お話ししたいことが あれば ここに うってね（1もじでも、からっぽでも だいじょうぶ！）"
-          ></textarea>
-        </div>
+        <textarea
+          id="message-input"
+          class="message-input"
+          placeholder="お話ししたいことが あれば ここに うってね（からっぽでも だいじょうぶ！）"
+        ></textarea>
         <div style="text-align: right;">
           <button type="button" class="clear-text-btn" id="clear-text-btn">けす</button>
         </div>
@@ -537,9 +552,18 @@
       </div>
     </div>
 
-    <!-- 完成カード画面（スクリーンショット用） -->
+    <!-- 完成カード画面 -->
     <div id="result-view">
-      <div class="report-card">
+      <div class="save-action-box">
+        <button type="button" class="save-image-btn" id="save-image-btn">
+          📥 カードを がぞうで ほぞんする
+        </button>
+        <div class="save-status" id="save-status">
+          おしたら ロイロノートの「ファイル」から おくれるよ！
+        </div>
+      </div>
+
+      <div class="report-card" id="capture-target">
         <div class="report-header">
           <div class="report-title">🌈 きょうの カード</div>
           <div class="report-date" id="report-date"></div>
@@ -548,7 +572,7 @@
         <div class="report-feeling-box">
           <div class="report-feeling-emoji" id="report-feeling-emoji"></div>
           <div>
-            <div style="font-size: 0.95rem; color: #666;">いまの きもち</div>
+            <div style="font-size: 0.9rem; color: #666;">いまの きもち</div>
             <div class="report-feeling-text" id="report-feeling-text"></div>
           </div>
         </div>
@@ -558,7 +582,6 @@
           <div class="report-stamps" id="report-stamps"></div>
         </div>
 
-        <!-- 入力があった場合のみ表示されるメッセージ枠 -->
         <div class="report-child-message-box" id="report-child-message-box">
           <div class="report-child-message-label">💌 せんせいへ</div>
           <div class="report-child-message-text" id="report-child-message-text"></div>
@@ -569,10 +592,6 @@
         </div>
       </div>
 
-      <div class="screenshot-guide">
-        📸 この がめんの スクリーンショットを とって ロイロノートで おくろう！
-      </div>
-
       <div class="result-controls">
         <button type="button" class="back-btn" id="back-btn">↩️ えらびなおす</button>
       </div>
@@ -580,7 +599,6 @@
   </div>
 
   <script>
-    // ▼ 気持ちの選択肢
     const FEELINGS = [
       { id: "genki",   emoji: "😊", label: "げんき！",         speak: "げんき" },
       { id: "maamaa",  emoji: "🙂", label: "まあまあ",         speak: "まあまあ" },
@@ -590,19 +608,18 @@
       { id: "ureshii", emoji: "✨", label: "うれしい",         speak: "うれしい" }
     ];
 
-    // ▼ がんばり・できたことスタンプの選択肢
     const ACTIONS = [
-      { id: "school",  emoji: "🏫", label: "がっこうに きた",     speak: "がっこうに きた" },
-      { id: "talk",    emoji: "💬", label: "せんせいと おはなし", speak: "せんせいと おはなし" },
-      { id: "look",    emoji: "📖", label: "プリントを みた",     speak: "プリントを みた" },
-      { id: "study",   emoji: "✏️", label: "すこし べんきょう",   speak: "すこし べんきょう" },
-      { id: "eat",     emoji: "🍱", label: "ごはん・すいぶん",   speak: "ごはん、すいぶん" },
-      { id: "rest",    emoji: "🛋️", label: "ゆっくり やすんだ",   speak: "ゆっくり やすんだ" },
-      { id: "like",    emoji: "🎨", label: "すきなことを した",   speak: "すきなことを した" },
-      { id: "finish",  emoji: "🌟", label: "きょうは ここまで！", speak: "きょうは ここまで" }
+      { id: "school",    emoji: "🏫", label: "がっこうに きた",         speak: "がっこうに きた" },
+      { id: "talk",      emoji: "💬", label: "せんせいと おはなし",     speak: "せんせいと おはなし" },
+      { id: "zukan",     emoji: "📚", label: "ずかん つくり",           speak: "ずかん つくり" },
+      { id: "study",     emoji: "✏️", label: "すこし べんきょう",       speak: "すこし べんきょう" },
+      { id: "study_lot", emoji: "🔥", label: "たくさん べんきょう",     speak: "たくさん べんきょう" },
+      { id: "tablet",    emoji: "💻", label: "タブレットで べんきょう", speak: "タブレットで べんきょう" },
+      { id: "kotoba",    emoji: "🗣️", label: "ことばの れんしゅう",     speak: "ことばの れんしゅう" },
+      { id: "like",      emoji: "🎨", label: "すきなことを した",       speak: "すきなことを した" },
+      { id: "finish",    emoji: "🌟", label: "きょうは ここまで！",     speak: "きょうは ここまで" }
     ];
 
-    // ▼ ワンタップで入力欄に入るお助けフレーズ（お子さんに合わせて調整可能）
     const QUICK_PHRASES = [
       "ありがとう！",
       "たのしかった",
@@ -627,6 +644,13 @@
       return `${m}がつ ${d}にち（${w}）`;
     }
 
+    function getFileDateStamp() {
+      const now = new Date();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${m}${d}`;
+    }
+
     const dateStr = formatJapaneseDate();
     document.getElementById("today-date").textContent = dateStr;
     document.getElementById("report-date").textContent = dateStr;
@@ -649,13 +673,11 @@
       if (soundOn) speakText("こえを オンに しました");
     });
 
-    // 朝モードならステップ2を隠し、メッセージ欄の番号を「2」にする
     if (isMorningMode) {
       document.getElementById("action-section").style.display = "none";
       document.getElementById("msg-step-num").textContent = "2";
     }
 
-    // 気持ちボタン生成
     const feelingGrid = document.getElementById("feeling-grid");
     FEELINGS.forEach(item => {
       const btn = document.createElement("button");
@@ -675,7 +697,6 @@
       feelingGrid.appendChild(btn);
     });
 
-    // がんばりボタン生成
     const actionGrid = document.getElementById("action-grid");
     ACTIONS.forEach(item => {
       const btn = document.createElement("button");
@@ -699,7 +720,6 @@
       actionGrid.appendChild(btn);
     });
 
-    // お助け定型文チップ生成
     const quickPhrasesDiv = document.getElementById("quick-phrases");
     const messageInput = document.getElementById("message-input");
 
@@ -721,7 +741,6 @@
       quickPhrasesDiv.appendChild(chip);
     });
 
-    // テキスト消去ボタン
     document.getElementById("clear-text-btn").addEventListener("click", () => {
       messageInput.value = "";
       messageInput.focus();
@@ -740,14 +759,12 @@
       }
     }
 
-    // カード作成画面へ切り替え
     makeCardBtn.addEventListener("click", () => {
       if (!selectedFeeling) return;
 
       document.getElementById("report-feeling-emoji").textContent = selectedFeeling.emoji;
       document.getElementById("report-feeling-text").textContent = selectedFeeling.label;
 
-      // スタンプ反映
       const stampsContainer = document.getElementById("report-stamps");
       stampsContainer.innerHTML = "";
 
@@ -773,7 +790,6 @@
         }
       }
 
-      // 先生に伝えたいこと（入力がある場合のみ表示）
       const rawMsg = messageInput.value.trim();
       const msgBox = document.getElementById("report-child-message-box");
       const msgText = document.getElementById("report-child-message-text");
@@ -785,13 +801,41 @@
         msgBox.style.display = "none";
       }
 
+      document.getElementById("save-status").textContent = "おしたら ロイロノートの「ファイル」から おくれるよ！";
       document.getElementById("input-view").style.display = "none";
       document.getElementById("result-view").style.display = "block";
       window.scrollTo(0, 0);
-      speakText("カードが できました。スクリーンショットを とって おくろう");
+      speakText("カードが できました。ほぞんボタンを おしてね");
     });
 
-    // 選び直すボタン
+    const saveImageBtn = document.getElementById("save-image-btn");
+    const saveStatus = document.getElementById("save-status");
+
+    saveImageBtn.addEventListener("click", async () => {
+      const target = document.getElementById("capture-target");
+      saveImageBtn.disabled = true;
+      saveStatus.textContent = "がぞうを つくっています…";
+
+      try {
+        const canvas = await html2canvas(target, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          useCORS: true
+        });
+        const link = document.createElement("a");
+        link.download = `kimochi_card_${getFileDateStamp()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+        saveStatus.textContent = "✅ ほぞん できたよ！ロイロノートの「ファイル」から えらんでね";
+        speakText("ほぞん できたよ。ロイロノートで おくろう");
+      } catch (err) {
+        saveStatus.textContent = "うまく ほぞんできないときは スクリーンショットを とってね";
+      } finally {
+        saveImageBtn.disabled = false;
+      }
+    });
+
     document.getElementById("back-btn").addEventListener("click", () => {
       document.getElementById("result-view").style.display = "none";
       document.getElementById("input-view").style.display = "block";
